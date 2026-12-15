@@ -130,6 +130,7 @@ function mma_find_device(PDO $pdo, array $user, int $deviceId, string $need = 'r
     $query->execute([$user['id'], $deviceId, $user['id']]);
     $device = $query->fetch();
     if (!$device) json_error(404, 'Dieses Gerät wurde nicht gefunden.');
+    if (!in_array($need, ['read', 'command', 'owner'], true)) json_error(403, 'Zugriff nicht erlaubt.');
     if ($need === 'owner' && $device['user_id'] !== $user['id']) {
         json_error(403, 'Das darf nur die Person, der dieses Gerät gehört.');
     }
