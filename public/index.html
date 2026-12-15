@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenstrom · MMA IoT</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://auth.mmacodeclub.ch/sdk/v1.2.0.js" integrity="sha384-aMDV6L7LGPAY8mwY+Q3IKJCQCPY2Lr7JTSU1kP/yxqHle8jghSApmSAHwNOorIJ8" crossorigin="anonymous"></script>
+  <script defer src="check.js"></script>
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./">MMA<span>CODECLUB</span></a>
+    <nav>
+      <span data-mma-show="in" hidden><strong data-mma="name"></strong> · <button class="link" type="button" data-mma-logout>Abmelden</button></span>
+      <a href="https://auth.mmacodeclub.ch/konto">Mein Konto ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">DATENSTROM · GERÄT → PHP → MARIADB → WEB</p>
+      <h1>Unser Projekt.</h1>
+      <p class="lead">Geräte senden Messwerte und Ereignisse, die Web-App zeigt sie an und schickt Befehle zurück. Ersetzt diesen Text durch eure Idee.</p>
+      <div data-mma-show="out"><button type="button" data-mma-login>Anmelden oder registrieren →</button></div>
+    </section>
+    <section id="setup" class="card" hidden>
+      <h2>Ist dein Projekt bereit?</h2>
+      <ul></ul>
+      <p>Prüfe zuerst die markierten Punkte.</p>
+      <a href="./">Erneut prüfen</a>
+    </section>
+
+    <div id="app" hidden>
+      <p>Deine MMA-ID für Einladungen ins Team <code data-mma="id"></code></p>
+      <!-- ═══ Geräte ═══════════════════════════════════════════════════════ -->
+      <section class="card" aria-labelledby="devices-title">
+        <div class="section-head">
+          <h2 id="devices-title">Geräte</h2>
+          <form id="pair-form" class="inline-form">
+            <label for="device-name" class="visually-hidden">Name des neuen Geräts</label>
+            <input id="device-name" name="name" maxlength="60" placeholder="z.B. Hangboard links" required>
+            <button type="submit">Gerät koppeln</button>
+          </form>
+        </div>
+
+        <!-- Erscheint einmal nach dem Koppeln oder nach «Neuer Schlüssel». -->
+        <div id="key-panel" class="key-panel" hidden>
+          <h3>Schlüssel für «<span id="key-device"></span>»</h3>
+          <p><strong>Nur jetzt sichtbar.</strong> Kopiert ihn in die Gerätekonfiguration. Danach speichert der Server nur noch einen Hash.</p>
+          <div class="snippet">
+            <p class="snippet__label">ESP32 · <code>secrets.h</code></p>
+            <pre id="snippet-esp32"></pre>
+            <button type="button" class="secondary small" data-copy="snippet-esp32">Kopieren</button>
+          </div>
+          <div class="snippet">
+            <p class="snippet__label">Raspberry Pi / Laptop · <code>device.config.json</code></p>
+            <pre id="snippet-json"></pre>
+            <button type="button" class="secondary small" data-copy="snippet-json">Kopieren</button>
+          </div>
+          <button type="button" class="secondary" id="key-close">Gespeichert, schliessen</button>
+        </div>
+
+        <ul id="device-list" class="device-list" aria-label="Geräte"></ul>
+        <aside id="device-empty" class="mascot" hidden>
+          <img src="beni.png" width="112" height="112" alt="" decoding="async">
+          <div>
+            <p><strong>Noch keine Geräte.</strong><br>Koppelt euer erstes Gerät. Kein Hardware-Prototyp zur Hand? Der Simulator in <code>devices/node</code> tut so, als ob.</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ═══ Ausgewähltes Gerät ═══════════════════════════════════════════ -->
+      <section id="detail" class="card" hidden aria-labelledby="detail-title">
+        <div class="section-head">
+          <div>
+            <h2 id="detail-title"></h2>
+            <p id="detail-meta" class="meta"></p>
+          </div>
+          <div id="owner-actions" class="actions" hidden>
+            <label class="toggle"><input type="checkbox" id="detail-demo"> Name und Messwerte der letzten Stunde öffentlich zeigen</label>
+            <a id="demo-link" hidden>Demo öffnen ↗</a>
+            <button type="button" class="secondary small" id="invite">Teammitglied hinzufügen</button>
+            <div id="members"></div>
+            <button type="button" class="secondary small" id="detail-new-key">Neuer Schlüssel</button>
+            <button type="button" class="secondary small danger" id="detail-delete">Löschen</button>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3>Messwerte</h3>
+          <label class="inline">Zeitraum
+            <select id="range">
+              <option value="900">15 Minuten</option>
+              <option value="3600" selected>1 Stunde</option>
+              <option value="21600">6 Stunden</option>
+              <option value="86400">24 Stunden</option>
+              <option value="604800">7 Tage</option>
+            </select>
+          </label>
+        </div>
+        <div id="charts" class="charts"></div>
+        <p id="charts-empty" class="meta" hidden>Keine Messwerte in diesem Zeitraum.</p>
+
+        <div class="columns">
+          <div>
+            <h3>Ereignisse</h3>
+            <ol id="events" class="events"></ol>
+            <p id="events-empty" class="meta" hidden>Noch keine Ereignisse.</p>
+          </div>
+          <div>
+            <h3>Befehl senden</h3>
+            <form id="command-form" class="command-form">
+              <label for="command-name">Befehl</label>
+              <input id="command-name" name="name" list="command-suggestions" placeholder="z.B. led" required pattern="[a-z][a-z0-9_]{0,31}">
+              <datalist id="command-suggestions">
+                <option value="led"><option value="intervall"><option value="ping"><option value="lueften">
+              </datalist>
+              <label for="command-payload">Parameter als JSON (optional)</label>
+              <textarea id="command-payload" name="payload" rows="2" placeholder='{"an": true}'></textarea>
+              <button type="submit">Senden</button>
+            </form>
+            <ol id="commands" class="commands" aria-label="Letzte Befehle"></ol>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p id="status" role="status" aria-live="polite">Login wird vorbereitet …</p>
+    <noscript>Bitte aktiviere JavaScript.</noscript>
+  </main>
+
+  <footer>MMA IoT Starter · <a href="https://github.com/MMACodeClub/mma-iot-starter#readme">Anleitung ↗</a></footer>
+</body>
+</html>

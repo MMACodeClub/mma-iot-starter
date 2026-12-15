@@ -1,0 +1,15 @@
+# Gilt auch für die HTML-Startseite. mod_headers ist bei Hostpoint erforderlich.
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://auth.mmacodeclub.ch; connect-src 'self' https://auth.mmacodeclub.ch; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+Header always set Referrer-Policy "no-referrer"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+Header always set Cache-Control "no-store"
+
+# Optionale Freigaben für eure App. Ändert nur den passenden Abschnitt oben.
+# Wetter: connect-src 'self' https://auth.mmacodeclub.ch https://api.open-meteo.com
+# Karten: img-src 'self' https://tile.openstreetmap.org
+# Vorschau eigener Bilder: img-src 'self' blob: data:
+# Video: frame-src https://www.youtube-nocookie.com
+# Kamera oder Standort: camera=(self), microphone=(), geolocation=(self)
+# Anleitung: https://auth.mmacodeclub.ch/rezepte#medien

@@ -1,0 +1,14 @@
+# Zugangsdaten: nie ins Repo
+config.php
+config.local.php
+.env
+secrets.h
+device.config.json
+
+# Werkzeuge
+node_modules/
+__pycache__/
+*.pyc
+.pio/
+.vscode/
+.DS_Store
